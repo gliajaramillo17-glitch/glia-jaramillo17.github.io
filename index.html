@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Buscaminas rosa pastel</title>
+
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: linear-gradient(180deg, #ffd1dc, #ffe4ec); /* rosa pastel */
+  }
+
+  h1 {
+    margin-top: 10px;
+    color: #a64d79;
+  }
+
+  #tablero {
+    display: grid;
+    grid-template-columns: repeat(10, 32px);
+    justify-content: center;
+    margin-top: 20px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .celda {
+    width: 32px;
+    height: 32px;
+    border: 1px solid #d98ca3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    background-color: #ffc0cb;
+    font-weight: bold;
+  }
+
+  .revelada {
+    background-color: #fff0f5;
+    cursor: default;
+  }
+
+  .mina {
+    background-color: #ff4d6d;
+    color: white;
+  }
+
+  button {
+    margin-top: 10px;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 10px;
+    background-color: #ffb6c1;
+    cursor: pointer;
+  }
+
+  /* FLORES */
+  .flor {
+    position: fixed;
+    top: -50px;
+    font-size: 20px;
+    animation: caer linear infinite;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  @keyframes caer {
+    to {
+      transform: translateY(110vh) translateX(20px);
+    }
+  }
+</style>
+
+</head>
+<body>
+
+<h1>🌸 Buscaminas 🌸</h1>
+<div id="tablero"></div>
+<button onclick="iniciarJuego()">Reiniciar</button>
+
+<script>
+const filas = 10;
+const columnas = 10;
+const minasTotal = 15;
+
+let tablero = [];
+let juegoTerminado = false;
+
+function iniciarJuego() {
+  juegoTerminado = false;
+  tablero = [];
+  const contenedor = document.getElementById("tablero");
+  contenedor.innerHTML = "";
+
+  for (let i = 0; i < filas; i++) {
+    tablero[i] = [];
+    for (let j = 0; j < columnas; j++) {
+      tablero[i][j] = { mina: false, revelada: false, numero: 0 };
+
+      const celda = document.createElement("div");
+      celda.classList.add("celda");
+      celda.onclick = () => revelarCelda(i, j);
+
+      contenedor.appendChild(celda);
+    }
+  }
+
+  let minas = 0;
+  while (minas < minasTotal) {
+    let i = Math.floor(Math.random() * filas);
+    let j = Math.floor(Math.random() * columnas);
+    if (!tablero[i][j].mina) {
+      tablero[i][j].mina = true;
+      minas++;
+    }
+  }
+
+  for (let i = 0; i < filas; i++) {
+    for (let j = 0; j < columnas; j++) {
+      if (!tablero[i][j].mina) {
+        let count = 0;
+        for (let x = -1; x <= 1; x++) {
+          for (let y = -1; y <= 1; y++) {
+            let ni = i + x;
+            let nj = j + y;
+            if (ni >= 0 && ni < filas && nj >= 0 && nj < columnas) {
+              if (tablero[ni][nj].mina) count++;
+            }
+          }
+        }
+        tablero[i][j].numero = count;
+      }
+    }
+  }
+}
+
+function revelarCelda(i, j) {
+  if (juegoTerminado || tablero[i][j].revelada) return;
+
+  const index = i * columnas + j;
+  const celda = document.getElementsByClassName("celda")[index];
+
+  tablero[i][j].revelada = true;
+  celda.classList.add("revelada");
+
+  if (tablero[i][j].mina) {
+    celda.textContent = "🌺";
+    celda.classList.add("mina");
+    alert("🥀 Perdiste");
+    mostrarMinas();
+    juegoTerminado = true;
+    return;
+  }
+
+  if (tablero[i][j].numero > 0) {
+    celda.textContent = tablero[i][j].numero;
+  } else {
+    for (let x = -1; x <= 1; x++) {
+      for (let y = -1; y <= 1; y++) {
+        let ni = i + x;
+        let nj = j + y;
+        if (ni >= 0 && ni < filas && nj >= 0 && nj < columnas) {
+          revelarCelda(ni, nj);
+        }
+      }
+    }
+  }
+}
+
+function mostrarMinas() {
+  for (let i = 0; i < filas; i++) {
+    for (let j = 0; j < columnas; j++) {
+      if (tablero[i][j].mina) {
+        const index = i * columnas + j;
+        const celda = document.getElementsByClassName("celda")[index];
+        celda.textContent = "🌺";
+      }
+    }
+  }
+}
+
+/* FLORES */
+function crearFlor() {
+  const flor = document.createElement("div");
+  flor.classList.add("flor");
+
+  const flores = ["🌸","🌺","🌷","🌼"];
+  flor.textContent = flores[Math.floor(Math.random() * flores.length)];
+
+  flor.style.left = Math.random() * window.innerWidth + "px";
+  flor.style.animationDuration = (4 + Math.random() * 4) + "s";
+  flor.style.fontSize = (15 + Math.random() * 25) + "px";
+
+  document.body.appendChild(flor);
+
+  setTimeout(() => flor.remove(), 8000);
+}
+
+setInterval(crearFlor, 250);
+
+iniciarJuego();
+</script>
+
+</body>
+</html>
